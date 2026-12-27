@@ -1,0 +1,1336 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Cross-Section Areas Set Sharp Transmission Limits Through Bounded Open Slabs Below the Free-Slab Cutoff},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,d}
+\newcommand{\HS}{\mathrm{HS}}
+\DeclareMathOperator{\tr}{tr}
+
+\title[Transmission through bounded open slabs]{Cross-Section Areas Set Sharp Transmission Limits Through Bounded Open Slabs Below the Free-Slab Cutoff}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35J25; Secondary 47B10, 35P20, 35J05}
+\keywords{transmission operator, Dirichlet-to-Neumann map, singular values, Schatten norms, open slab, Gram determinant, sharp constants, domain monotonicity, total nonnegativity, log-convexity}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25684025}{December 27, 2026, 11:00 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/RFNLP.JBNHF}{mathpreprints.org/RFNLP.JBNHF}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We study the transmission operator mapping Dirichlet data on one opening of a bounded open slab to inward normal derivatives on the opposite opening, with zero Dirichlet data elsewhere, at real energies strictly below the first vertical Dirichlet eigenvalue of the free slab. We bound the products of the leading singular values in terms of the intervening horizontal cross-sectional areas, yielding sharp Schatten-power bounds for every positive order using the essential supremum of the intervening area, with constants given by the free slab. For every positive integer order---and, in the plane, for every real order at least one---we also prove a sharp bound depending only on the geometric mean of the two end areas; for orders below one no finite bound in terms of the two end areas alone can hold, while noninteger orders above one in higher dimensions admit a H\"older-interpolated upper bound. We further classify monotonicity of the leading singular products and Schatten power sums under domain enlargement between fixed cutting planes, as well as monotonicity and log-convexity in energy. In the plane, every leading singular product and every positive power sum is nondecreasing under enlargement and nondecreasing and log-convex in energy. In higher dimensions, precisely the largest singular value and the positive even integer power sums enjoy universal monotonicity under inclusion or energy, or universal log-convexity in energy. At every other positive power order, moving a single side wall outward can decrease the singular sum; with any prescribed nonempty end openings, widening passages on one interior screen can decrease any other product or power sum by an arbitrarily large factor, while local strict reversals occur in energy on every open subinterval below the cutoff. After a common rescaling in higher dimensions, transmission operators in one box approximate any finite family of nonnegative matrices, preserving entrywise order by domain inclusion. No regularity, connectedness, or convexity of the lateral boundary is assumed.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/RFNLP.JBNHF}{mathpreprints.org/RFNLP.JBNHF} and \href{https://github.com/david44hello/paper_slab_transmission_singular_values/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-27, 11:00 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25684025}{doi:10.5281/zenodo.25684025} (latest \href{https://doi.org/10.5281/zenodo.25684024}{25684024}) \textperiodcentered{} \href{https://github.com/david44hello/paper_slab_transmission_singular_values/tree/v1}{GitHub v1}
+\item \textbf{2026-12-27, 12:55 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25686319}{doi:10.5281/zenodo.25686319} \textperiodcentered{} \href{https://github.com/david44hello/paper_slab_transmission_singular_values/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_slab_transmission_singular_values/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $k\ge1$, $l>0$ and let $O\subset\R\times\R^k$ be open (with
+coordinates $(t,y)\in\R\times\R^k$) having bounded intersection
+with $[0,l]\times\R^k$. Write
+\[
+ G=O\cap\{0<t<l\},\qquad S_t=\{y\in\R^k:(t,y)\in O\},\qquad
+ A(t)=|S_t|,\qquad A_*=\mathop{\rm ess\,sup}_{0<t<l} A(t),
+\]
+where $|S_t|$ denotes the $k$-dimensional Lebesgue measure of $S_t$.
+The two openings $S_0,S_l$ are the actual sections of $O$ at
+the cutting planes. Since $O$ is open, $t\mapsto A(t)$ is lower
+semicontinuous, so $A(0)\le A_*$ and $A(l)\le A_*$. We allow
+disconnected sets and interior screens.
+
+Fix a real energy $E<\pi^2/l^2$. For $f\in C_c^\infty(S_0)$ solve
+\[
+     -\Delta w=Ew\quad\text{in }G,\qquad
+     w(0,\cdot)=f,\qquad w(l,\cdot)=0
+\]
+with zero lateral Dirichlet data. More precisely, take a smooth
+lifting of $f$ supported inside $O$ near the lower plane and require
+that the difference from the lifting belong to $H^1_0(G)$. The
+solution is unique by coercivity. We define the transmission operator
+with the inward derivative convention by
+\[
+                      Tf=-\partial_t w(l,\cdot)\big|_{S_l}.
+\]
+Thus $-T$ is the off-diagonal block of the outward
+Dirichlet-to-Neumann map.
+
+For $0<a\le l$ and $r\ge0$ put
+\[
+       g_a(r)=\frac{z}{\sin(az)},\qquad d_a(r)=z\cot(az),
+                 \qquad z=\sqrt{E-r^2}.
+\]
+Both values at $z=0$ are $1/a$. For $r^2>E$ use
+$g_a(r)=u/\sinh(au)$ and $d_a(r)=u\coth(au)$, $u=\sqrt{r^2-E}$.
+The multiplier for transmission in the full slab of length $a$ is
+$g_a(|\xi|)$, with horizontal Fourier phase $e^{-iy\cdot\xi}$.
+In particular for harmonic transmission ($E=0$) it is $|\xi|/\sinh(a|\xi|)$.
+
+\begin{theorem}\label{th:sum}
+The operator $T$ extends to a compact operator from $L^2(S_0)$ to
+$L^2(S_l)$. Its singular values $\sigma_1\ge\sigma_2\ge\cdots$,
+counted with multiplicity and continued by zeros if necessary,
+satisfy, for every $q>0$,
+\begin{equation}\label{eq:sum}
+        \sum_{j=1}^\infty \sigma_j^q \ \le\
+        \frac{A_*}{(2\pi)^k}\int_{\R^k}g_l(|\xi|)^q\dd\xi .
+\end{equation}
+For every positive integer $q$ we also have
+\begin{equation}\label{eq:ends}
+        \sum_{j=1}^\infty\sigma_j^q \ \le\
+        \frac{\sqrt{A(0)A(l)}}{(2\pi)^k}\int_{\R^k}g_l(|\xi|)^q\dd\xi .
+\end{equation}
+The constants are sharp for every $k,l,E$ in the stated ranges.
+For $0<q<1$ the estimate \eqref{eq:ends} fails even with an arbitrary
+fixed constant multiplying its right-hand side.
+\end{theorem}
+
+For noninteger $q>1$, H\"older's inequality applied to \eqref{eq:ends}
+at adjacent integers yields an end-area bound with the logarithmically
+interpolated constant (Section~\ref{sec:middle}); we make no sharpness
+claim for that interpolation. In the plane ($k=1$),
+Theorem~\ref{th:class} below establishes the sharp end-area estimate
+\eqref{eq:ends} for every real $q\ge1$; whether the sharp constant holds
+for every noninteger $q>1$ in higher dimensions ($k\ge2$) remains open.
+
+The next estimate accounts for intermediate constrictions.
+Let $L_k=\omega_k/(2\pi)^k$ with $\omega_k$ the volume of the
+unit ball in $\R^k$. For $s>0$ write
+\[
+ r(t,s)=\left(\frac{s}{L_k A(t)}\right)^{1/k},\qquad
+ h_a(r)=d_a(r)-d_a(0),\qquad
+ P(s)=g_l(0)\exp\left(-\int_0^l h_{l-t}(r(t,s))\dd t\right).
+\]
+Use $r(t,s)=+\infty$ at zero area, $h_a(+\infty)=+\infty$,
+$\exp(-\infty)=0$, $g_a(+\infty)=0$ and $\log 0=-\infty$. Use the same infinite
+radius when $A_*=0$, in which case the slab is empty.
+The functions $h_a$ are nonnegative and increasing as seen below.
+The areas are measurable by openness.
+
+\begin{theorem}\label{th:product}
+For every positive integer $N$,
+\begin{equation}\label{eq:product}
+ \sum_{j=1}^N\log\sigma_j
+   \ \le\ \int_0^N\log P(s)\dd s
+   \ \le\ \int_0^N\log g_l\left(
+                 \left(\frac{s}{L_k A_*}\right)^{1/k}\right)\dd s .
+\end{equation}
+Moreover $\sum_{j=1}^\infty\sigma_j^q\le\int_0^\infty P(s)^q\dd s$ for every
+$q>0$. The assertions hold also with the area profile reversed
+(replacing $A(t)$ by $A(l-t)$).
+\end{theorem}
+
+When a passage is widened between the same two cutting planes, a
+nonnegative input gives at least as large an output at each point of
+the opposite opening. We next classify when this pointwise order
+extends to products of the largest singular values or to sums of their
+powers, and how these quantities behave as the energy $E$ varies.
+For any compact operator $V$, write $s_1(V)\ge s_2(V)\ge\cdots$ for its
+singular values in decreasing order (counted with multiplicity and
+padded by zeros, so $\sigma_j=s_j(T)$), and for $n\ge1$ and $q>0$ set
+\[
+ \mathcal P_n(V)=\prod_{j=1}^n s_j(V),\qquad
+ \mathcal S_q(V)=\sum_{j=1}^\infty s_j(V)^q.
+\]
+All these sums are finite for $T$ by Theorem~\ref{th:sum}. An
+enlargement replaces $O$ by an open superset $O'$ (with bounded
+intersection with $[0,l]\times\R^k$) keeping the two cutting planes
+$t=0,l$ fixed; we may compare $T$ either with the transmission $T'$ of
+$O'$ restricted to the original openings $S_0,S_l$ or with the full
+operator on the larger openings (which only increases singular values
+by the ideal property). A nonnegative function $f$ of $E$ is
+\emph{log-convex} in the multiplicative interpolation sense if
+$f((1-\theta)E_0+\theta E_1)\le f(E_0)^{1-\theta}f(E_1)^\theta$ for all
+$0<\theta<1$.
+
+\begin{theorem}\label{th:class}
+For each fixed $l>0$ and $E<\pi^2/l^2$, the quantities that are
+nondecreasing under all enlargements between the fixed cutting planes
+are as follows.
+\begin{itemize}
+\item In the plane ($k=1$), all $\mathcal P_n$ ($n\ge1$) and all
+$\mathcal S_q$ ($q>0$). In particular, for every real $q\ge1$ the sharp
+end-area estimate \eqref{eq:ends} holds in the plane:
+\[
+             \mathcal S_q(T)\ \le\
+            \frac{\sqrt{A(0)A(l)}}{2\pi}
+                    \int_{\R}g_l(|\xi|)^q\dd\xi .
+\]
+\item In higher dimensions ($k\ge2$), $\mathcal P_1$ and precisely
+$\mathcal S_2,\mathcal S_4,\ldots$ among the power sums.
+All the other products and power sums can decrease by arbitrarily
+large factors under inclusion with any prescribed nonempty openings.
+\end{itemize}
+For each open interval of energies below the threshold $\pi^2/l^2$,
+exactly the quantities in these lists are nondecreasing for every fixed
+domain. They are also exactly those that are log-convex in $E$ for every
+fixed domain. The assertion about arbitrarily large factors concerns
+inclusion alone.
+\end{theorem}
+
+Auchmuty~\cite{A} studied singular values of the Poisson operator
+from the boundary to the interior. Bechtel and Ouhabaz~\cite{BO}
+obtained off-diagonal estimates for the Dirichlet-to-Neumann
+semigroup on Lipschitz domains. Here we estimate the map from data
+on one opening to the inward normal derivative on a different opening.
+The determinant method for Theorem~\ref{th:product} has precedents in
+the work of Li and Wang~\cite[proof of Theorem~2]{LW} on $L$-harmonic
+functions of polynomial growth and in the local energy approximation
+results of Jin~\cite{Jin} and Hauck, Ma and Peterseim~\cite{HMP}. In
+the present setting the $L^2$ Gram determinant of horizontal traces and
+explicit comparison with the free slab at every height yield the
+area-profile bound and the sharp constants.
+
+The planar monotonicity proof in Section~\ref{sec:ordered} uses total
+nonnegativity, following discrete and planar precedents of Curtis,
+Ingerman and Morrow~\cite{CIM}, Ingerman and Morrow~\cite{IM} and
+Fomin~\cite{Fomin}. In higher dimensions the underlying finite-matrix
+obstruction has a long history. Simon~\cite{Simon} studied pointwise
+domination in absolute value and used tensor powers to amplify a strict
+reversal. D\'echamps-Gondim, Lust-Piquard and
+Queff\'elec~\cite[Theorems~3 and~4]{DLQ} studied the variant for
+nonnegative matrices and its differential criterion.
+Rosen~\cite[Theorem~1.2]{Rosen} gave the size threshold for this
+variant at non-even orders above two, proving the sufficient direction
+and crediting Weissenhofer's thesis for the counterexample direction.
+Weissenhofer~\cite{W} treats the failure for non-even orders below
+$2(n-1)$ on $n\times n$ matrices, including orders below one. We give
+the particular matrix calculation needed here, including orders below
+one. Our concern is realizing the obstruction by solutions of the
+Dirichlet problem. Section~\ref{sec:wall} uses only two rectangular
+boxes and also reverses comparison with the full slab restricted to the
+openings. Section~\ref{sec:windows} gives the general ordered matrix
+approximation using horizontal screens in a fixed box, where only one
+interior screen varies while the other screens remain fixed.
+Section~\ref{sec:energy} treats energy changes. A contrast in every
+dimension is that widening a central opening in a reflection-symmetric
+slab leaves each singular value nondecreasing (Section~\ref{sec:middle}).
+
+We first justify the operator, its kernel bound and uniform singular
+tails (Section~\ref{sec:ends}). We then prove Theorem~\ref{th:product}
+by measuring the volume spanned by the traces of $N$ solutions
+(Section~\ref{sec:volume}), establish the integer end-area bound
+\eqref{eq:ends} and the symmetric-double reflection comparison by
+factoring across the middle plane (Section~\ref{sec:middle}), and prove
+sharpness and failure below $q=1$ (Section~\ref{sec:sharpness}).
+Sections~\ref{sec:ordered}--\ref{sec:energy} prove
+Theorem~\ref{th:class} together with the planar total-nonnegativity
+comparison, the single-wall and screened-box realizations, and the
+energy classification.
+
+\section{The two end operators}\label{sec:ends}
+
+Use inner products linear in the second variable. Write
+\[
+       Q(v,w)=\int_G(\nabla\bar v\cdot\nabla w-E\bar v w).
+\]
+On $H^1_0(G)$ this form is coercive by zero extension and the
+one-dimensional Dirichlet inequality in height. This proves existence
+and uniqueness for the lifting prescription by the Hilbert space
+representation theorem. A lifting can be taken as the product of the
+data and a smooth cutoff near the given end, by compact containment
+of its support in the opening.
+
+We use lateral zero extension into the full slab. For the functions
+in the lifting prescription this gives $H^1$ functions, hence
+continuous horizontal traces in $L^2(\R^k)$ as height varies. Away
+from the end planes, multiplication by a smooth compact height
+cutoff gives an element of $H^1_0(G)$. With this interior condition
+and zero traces at both ends, membership in $H^1_0(G)$ follows by
+cutting off near the ends. Indeed the cost of the differentiated
+cutoff tends to zero by the one-dimensional Hardy inequality for
+functions vanishing there. The same argument applies to any subslab
+with zero end traces, and shows independence of the lifting. The
+traces are supported on the actual sections up to null sets by
+approximation with compact tests after a height cutoff. Near each
+compact subset of the opposite opening the solution is smooth up
+to the plane by odd reflection and interior regularity.
+
+\begin{lemma}\label{lem:kernel}
+The operator $T$ has a measurable kernel bounded between zero and
+$K_l(y-y')$, where
+\[
+             K_a(y)=(2\pi)^{-k}\int_{\R^k}
+                        e^{iy\cdot\xi}g_a(|\xi|)\dd\xi .
+\]
+The operator defined by interchanging the ends is $T^*$.
+\end{lemma}
+
+\begin{proof}
+For nonnegative smooth compact data the solution is nonnegative
+and dominated by the corresponding solution in the full slab.
+For the first assertion test with the negative part, which satisfies
+the preceding cutoff criterion. For the second test the difference
+with its positive part. After any nonnegative interior height cutoff
+this part is dominated by the cut-off nonnegative solution on $G$
+and so belongs to $H^1_0(G)$. Here the elementary ideal property
+follows by taking minima with nonnegative compact approximants to
+the majorant and then approximating inside the domain. The end traces
+of the excess vanish. Coercivity now proves the comparison, since
+the full solution satisfies the equation against all $H^1_0(G)$ tests.
+
+In the full slab the Fourier transform in $y$ gives the solution
+multiplier $\sin((l-t)z)/\sin(lz)$, with the same conventions as
+above. This follows by solving the scalar equation at each frequency,
+or by substitution and coercivity. Its inward derivative at the far
+end gives $g_l$. The symbol is smooth and decays exponentially at
+infinity up to a polynomial factor. Taking inward derivatives at the
+common zero boundary values thus gives
+\[
+                       0\le Tf\le K_l*f
+\]
+on the opening, extending $f$ by zero. In particular $K_l\ge0$ by
+the full-slab comparison with zero, and $K_l(y)\le K_l(0)$ by Fourier
+inversion. At each output point the positive functional on smooth
+tests is dominated by integration against the translated $K_l$.
+This yields the kernel bound and measurability, for example by
+representing the functional in $L^2(S_0)$ using a fixed countable
+orthonormal basis of smooth compact tests. The kernel is
+Hilbert--Schmidt since the two openings have finite area.
+
+For opposite solutions $w_0(f),w_l(g)$ with data at the indicated
+ends, Green's identity gives
+\begin{equation}\label{eq:cross}
+             Q(w_l(g),w_0(f))=-\langle g,Tf\rangle .
+\end{equation}
+Indeed replace the first entry by its lifting, then integrate by
+parts near its compact support at the upper opening. Interchanging
+the roles of the two ends gives the adjoint assertion.
+\end{proof}
+
+\subsection*{Uniform singular tails}
+For all slabs inside a fixed bounded horizontal box, all $N\ge1$ and
+all $j\ge1$,
+\[
+                     s_j(T)\le C_N j^{-N/2},
+\]
+where $C_N$ depends only on the horizontal box, $l$, $E$ and $N$.
+To see this, divide the interval $[0,l]$ into $N$ equal parts.
+From the opening at each division point to the next, take the
+trace of the solution from that point with zero data at $l$,
+using the derivative at the very last step. Each map is
+Hilbert--Schmidt with a uniform bound. Indeed the positive-part
+comparison bounds its kernel by the full-strip kernel, whose
+symbol for the intermediate steps is the sine ratio in
+Lemma~\ref{lem:kernel} with the respective remaining length and
+depth. The symbols are bounded and decay exponentially at high
+frequency.
+
+The composition gives $T$. For smooth data on the initial
+opening this follows by restriction and uniqueness. To justify
+applying an extended map to the next trace, multiply the solution
+by a smooth height cutoff equal to one near that cut and zero
+near the two outer ends. Approximate in $H^1_0(G)$ by smooth
+compact tests. Their restrictions give liftings for the next
+step, with zero data at $l$ after the same localization.
+The associated solutions converge in $H^1$ by coercivity and the
+cutoff criterion. Their far derivatives converge in distributions
+on the opening by pairing with compact liftings as in
+\eqref{eq:cross}. This identifies the $L^2$ extension.
+The assertion follows by $s_j\le j^{-1/2}\|\cdot\|_{\HS}$
+on each factor and the singular value inequality
+$s_{r+s-1}(AB)\le s_r(A)s_s(B)$.
+
+\section{The volume spanned by horizontal traces}\label{sec:volume}
+
+\begin{proof}[Proof of Theorem~\ref{th:product}]
+Take orthonormal smooth compactly supported data $f_1,\ldots,f_N$
+on $S_0$ with linearly independent outputs $Tf_i$, and write
+$w_i=w_0(f_i)$. Define the Gram matrix and the matrix of the form
+on the remaining slab by
+\[
+ \begin{aligned}
+ B_{ij}(t)&=\int_{\R^k}\overline{w_i(t,y)}w_j(t,y)\dd y,\\
+ Q_{ij}(t)&=\int_{G\cap\{t<x<l\}}
+      (\nabla\bar w_i\cdot\nabla w_j-E\bar w_i w_j)\dd x\dd y,
+ \end{aligned}
+\]
+where $x$ denotes height in the second integral.
+For every $t<l$ in $[0,l)$, $B(t)$ is positive definite.
+Indeed a combination with zero trace at $t$ is Dirichlet on the
+remaining slab by the cutoff criterion. Coercivity there forces
+it to vanish, contradicting independence of the outputs $Tf_i$
+for a nonzero combination.
+
+Test the equation for $w_j$ with $w_i$ times a smooth approximation
+to the increasing step at $t$. These tests are admissible by
+vanishing at the upper end. Lebesgue differentiation gives
+\[
+ Q_{ij}(t)=-\int_{\R^k}\overline{w_i(t,y)}\partial_t w_j(t,y)\dd y
+                              \quad\text{for almost every }t .
+\]
+As $B$ is absolutely continuous and $Q(t)$ Hermitian, $B'=-2Q(t)$.
+Thus
+\begin{equation}\label{eq:gram}
+ -\frac{d}{dt}\log\sqrt{\det B(t)}
+        =\tr\big(B(t)^{-1/2} Q(t) B(t)^{-1/2}\big).
+\end{equation}
+
+At fixed $t$ the last trace is the sum of the remaining energies
+of combinations whose traces $\phi_i$ at $t$ are orthonormal.
+Extend the combinations laterally by zero. With the unitary Fourier
+transform in $y$, the energy of each is bounded below by
+\[
+                 \int_{\R^k}d_{l-t}(|\xi|)
+                                |\widehat\phi_i(\xi)|^2\dd\xi .
+\]
+In fact, for fixed frequency of modulus $r$ the minimum of
+$\int_0^a (|v'|^2+(r^2-E)|v|^2)$ for $v(0)=1$, $v(a)=0$
+equals $d_a(r)$. Use the sine solution above and integrate by parts.
+The difference from the minimum is the positive form on the
+zero-endpoint remainder. This also proves monotonicity in $r$.
+
+The function $\sum_i|\widehat\phi_i|^2$ has integral $N$ and is
+pointwise bounded by $A(t)/(2\pi)^k$ by Bessel's inequality applied
+to the plane wave on $S_t$. Hence we can bound the sum below
+by filling a frequency ball at that density (the Berezin--Li--Yau
+rearrangement; cf.~\cite{LY}). Indeed the difference
+of the two densities has zero integral and is nonpositive inside
+the ball and nonnegative outside. Subtract the value of the
+symbol on its boundary before integrating the difference. In polar
+coordinates \eqref{eq:gram} therefore gives
+\[
+ -\frac{d}{dt}\log\sqrt{\det B(t)}
+   \ge N d_{l-t}(0)+\int_0^N h_{l-t}(r(t,s))\dd s .
+\]
+
+Now $B(0)=I$ and $\partial_a\log g_a(r)=-d_a(r)$. Integrating,
+\begin{equation}\label{eq:power}
+ \sqrt{\det B(l-\epsilon)}
+ \le \left(\frac{g_l(0)}{g_\epsilon(0)}\right)^N
+     \exp\left(-\int_0^{l-\epsilon}\int_0^N
+                  h_{l-t}(r(t,s))\dd s\dd t\right).
+\end{equation}
+Divide by $\epsilon^N$ and use $\epsilon g_\epsilon(0)\to1$.
+On each compact subset of $S_l$ the rescaled traces
+$w_i(l-\epsilon,\cdot)/\epsilon$ converge uniformly to $Tf_i$ by
+odd reflection. Restriction decreases the Gram matrix in the
+positive semidefinite order and hence decreases its determinant.
+Exhausting $S_l$ by compact subsets shows that the lower limit
+of the left side after division dominates the square root of
+the Gram determinant of the outputs. Monotone convergence for
+the nonnegative integrand on the right gives the upper bound
+$\exp(\int_0^N\log P(s)\dd s)$ on this output volume.
+
+If $T$ has rank at least $N$, approximate the first $N$ right
+singular vectors by smooth compact inputs and orthonormalize.
+The output volumes tend to $\prod_{j=1}^N \sigma_j$ by boundedness.
+For smaller rank the product vanishes. This proves the first bound
+in \eqref{eq:product}. Replacing $A(t)$ by $A_*$ can only increase
+$P(s)$. At constant area the expression simplifies by
+\[
+             \int_0^l h_a(r)\dd a=\log\frac{g_l(0)}{g_l(r)} .
+\]
+This gives the second bound. Reflection in height uses the adjoint
+by Lemma~\ref{lem:kernel}.
+
+For real $u$, take $N$ equal to the number of $\log\sigma_j>u$,
+using the empty sum if needed. Subtract $Nu$ in the first bound
+of \eqref{eq:product} and keep the positive part on the right.
+Then
+\[
+       \sum_{j=1}^\infty(\log\sigma_j-u)_+
+                 \le\int_0^\infty(\log P(s)-u)_+\dd s .
+\]
+Integrate against $q^2 e^{qu}\dd u$ on the line and use Tonelli's
+theorem. This gives the power assertion and also \eqref{eq:sum}
+by the constant-area formula and polar integration.
+\end{proof}
+
+\section{Factorization at the middle plane and reflection}\label{sec:middle}
+
+\begin{proof}[Proof of the endpoint estimate]
+Use $\mathcal H=H^1_0(G)$ with inner product $Q$.
+For $i=0,l$ let $v_i(f)$ be the solution from end $i$ on just
+the adjacent half-slab with zero middle data, extended by zero
+over the other half. Write $w_i(f)$ for the original full-length
+solution from the same end. Put
+\[
+           Y_i f=w_i(f)-v_i(f)\in\mathcal H.
+\]
+Indeed the solutions have the same lifting, chosen near that end.
+Write $T_i$ for the transmission from end $i$ to the middle plane
+on its half-slab. For $\psi\in\mathcal H$,
+\begin{equation}\label{eq:middle}
+       Q(\psi,Y_i f)=\langle\psi(l/2,\cdot),T_i f\rangle_{L^2(S_{l/2})}.
+\end{equation}
+For smooth tests supported in $G$ this follows by integration by
+parts in the half-slab with the outward derivative $-T_i f$.
+The general identity follows by density and the planar trace
+inequality on the full slab after zero extension. In particular
+$Y_i$ extends continuously from $L^2(S_i)$ into $\mathcal H$ by
+coercivity and Lemma~\ref{lem:kernel}.
+
+The two shorter solutions have zero mixed form by disjoint supports,
+and each full-length solution is form-orthogonal to $\mathcal H$.
+Expanding $Y_l g=w_l(g)-v_l(g)$ and $Y_0 f=w_0(f)-v_0(f)$ therefore gives
+\[
+ Q(Y_l g,Y_0 f)=-Q(v_l(g),w_0(f))=-Q(w_l(g),w_0(f)),
+\]
+since $Q(w_l(g),Y_0 f)=Q(Y_l g,w_0(f))=Q(v_l(g),v_0(f))=0$.
+Consequently \eqref{eq:cross} gives
+\[
+                 Q(Y_l g,Y_0 f)=\langle g,Tf\rangle,
+                         \qquad T=Y_l^*Y_0 .
+\]
+The same identities hold in the free slab, where both maps into
+the zero-boundary space agree, since by \eqref{eq:middle} their
+sources at the middle plane are identical for identical data.
+
+Set $B_i=Y_i^*Y_i$. For any two nonnegative inputs $f,h$ at end $i$
+we have
+\begin{equation}\label{eq:dom}
+      0\le\langle f,B_i h\rangle\le\langle f,K_l*h\rangle ,
+\end{equation}
+where the right side uses zero extensions. In fact the middle source
+$T_i h$ is nonnegative and dominated by the corresponding free source,
+by Lemma~\ref{lem:kernel}. The same holds for $Y_i f$ compared with
+its free solution by \eqref{eq:middle} and the positive-part test,
+using the ideal property as before. The order passes to the middle
+traces by continuity in height in $L^2$. Pair the middle trace for
+$f$ with the source for $h$. The free pairing equals the right side
+of \eqref{eq:dom} by the free factorization. These arguments apply
+first to nonnegative smooth compact inputs, and then by density.
+We use \eqref{eq:dom} only on nonnegative inputs.
+
+For a finite measurable partition of $S_i$, test \eqref{eq:dom} with
+the normalized indicators of its pieces of positive measure. The
+sum of the squared norms of their images by $Y_i$ is bounded by
+$A(i) K_l(0)$. Taking refining partitions whose step functions are
+dense gives
+\begin{equation}\label{eq:one}
+                 \tr B_i=\|Y_i\|_{\HS}^2\le A(i)K_l(0).
+\end{equation}
+This argument uses no values of a measurable kernel on its diagonal.
+
+In particular $B_i$ is Hilbert--Schmidt and its kernel satisfies
+$0\le B_i(y,y')\le K_l(y-y')$ almost everywhere by
+\eqref{eq:dom}, testing on pairs of indicators and differentiating
+on product cubes. For an integer $q\ge2$ the trace pairing of
+Hilbert--Schmidt kernels, with $y_{q+1}=y_1$, gives
+\[
+ \tr B_i^q
+  =\int_{S_i^q}\prod_{j=1}^q B_i(y_j,y_{j+1})\dd y_1\cdots\dd y_q
+  \le A(i) K_l^{*q}(0)
+  =\frac{A(i)}{(2\pi)^k}\int_{\R^k}g_l(|\xi|)^q\dd\xi .
+\]
+Indeed after comparison keep the first integration on $S_i$
+and enlarge all others to $\R^k$. Use positivity and Fourier
+inversion for the convolution power. The result at $q=1$ is
+\eqref{eq:one}.
+
+Finally
+\[
+                \sum_{j=1}^\infty \sigma_j^q
+                \le (\tr B_l^q)^{1/2}(\tr B_0^q)^{1/2}.
+\]
+For example, the product of the first $N$ singular values of $T$
+is at most the product of the corresponding two products for $Y_l$
+and $Y_0$, by taking operator norms on the $N$th exterior power.
+Apply the positive-part integration at the end of the proof of
+Theorem~\ref{th:product} to the two decreasing lists
+$\sigma_j$ and $s_j(Y_l)s_j(Y_0)$, then use Cauchy--Schwarz.
+This proves \eqref{eq:ends}. For noninteger $q>1$ ordinary
+H\"older on the singular values also gives the endpoint estimate
+with the logarithmically interpolated constant between the adjacent
+integers. We make no sharpness claim for that interpolation.
+\end{proof}
+
+\subsection*{Symmetric doubles and the middle opening}
+We record a reflection comparison that uses the same factorization
+\eqref{eq:middle}. Let $T^{(i)}$ ($i=0,l$) be transmission in the
+slab formed by reflecting the half adjacent to end $i$ into the other
+half, keeping the actual middle opening $S_{l/2}$ and using copies of
+$S_i$ on both outer planes. These are open configurations by openness
+across the middle. We claim $T^{(i)}\ge0$ in operator order and, for
+every $n\ge1$ and $q>0$,
+\begin{equation}\label{eq:mirror}
+ \mathcal P_n(T)\le
+        \sqrt{\mathcal P_n(T^{(0)})\mathcal P_n(T^{(l)})},
+ \qquad
+ \mathcal S_q(T)\le
+        \sqrt{\mathcal S_q(T^{(0)})\mathcal S_q(T^{(l)})}.
+\end{equation}
+
+Indeed let $\mathcal H_i$ be the closed span of the restrictions
+of compact smooth tests in $G$ to the indicated half, in its
+energy norm. This norm is equivalent to the $H^1$ norm by even
+reflection in height and the vertical gap. The image of
+$\mathcal H$ in $\mathcal H_0\oplus\mathcal H_l$ under restriction
+is closed by isometry. Denote its orthogonal projection by $\Pi$.
+Write $Z_i$ for the Riesz map into $\mathcal H_i$ for the right
+side of \eqref{eq:middle}, now using just the half trace.
+It is Hilbert--Schmidt by the trace theorem and the bound on $T_i$.
+Equation~\eqref{eq:middle} says that $Y_i$ in these coordinates
+is the projection of $Z_i$ inserted in summand $i$. Hence
+$T=Z_l^*\Pi_{l0}Z_0$ with $\Pi_{l0}$ the corresponding block.
+
+On the reflected slab the half spaces both agree with
+$\mathcal H_i$ after reflection. The even reflection of a restricted
+compact test is $H^1$ with compact support inside the double.
+Conversely a restricted compact test on the double extends into
+the original slab by even reflection and a cutoff on the far
+side in a sufficiently thin neighborhood of the middle. Its
+support there lies in $G$ by compactness at the actual opening.
+Approximation proves both inclusions and admissibility of every
+even pair on the double. Thus its lift from either end is
+$(Z_i/2,Z_i/2)$, since test traces agree. This gives
+$T^{(i)}=Z_i^*Z_i/2$. Since $2\Pi-I$ is unitary,
+$\|2\Pi_{l0}\|\le1$. Taking exterior powers gives the first
+inequality of \eqref{eq:mirror}. The second follows by the
+logarithm argument below and Cauchy--Schwarz.
+
+In a reflection-symmetric slab, enlarging only the actual middle opening
+therefore increases transmission in positive semidefinite order, and
+hence each singular value is nondecreasing. Indeed the squared norm of
+$Z_i$ on given data is the supremum of twice the real middle pairing
+minus the half energy. The test space increases and on the old space
+the pairing stays unchanged, since the old traces vanish off the old
+opening and the solution on the open half is unchanged.
+
+For later use we state the discrete form of the logarithm integration
+argument explicitly: if two decreasing nonnegative null sequences
+$(a_j),(b_j)$ satisfy $\prod_{j\le n}a_j\le\prod_{j\le n}b_j$
+for all $n\ge1$, take $n$ to count $\log a_j>u$, with $\log0=-\infty$.
+Subtracting $nu$ gives
+$\sum_j(\log a_j-u)_+\le\sum_j(\log b_j-u)_+$, also for $n=0$.
+Integrating against $q^2e^{qu}\dd u$ and using Tonelli gives
+$\sum_j a_j^q\le\sum_j b_j^q$ for every $q>0$.
+
+\section{Sharpness and small powers}\label{sec:sharpness}
+
+Take $O=(-1,l+1)\times(0,R)^k$. Separation of variables in
+the normalized product sine basis gives the singular values
+\[
+                 g_l(\pi|j|/R),\qquad j\in\{1,2,\ldots\}^k .
+\]
+Indeed the formula follows first on smooth compact data by sine
+expansion and then by density. The multiplier decreases in radius
+by the integral formula for $h_a$ in the product estimate.
+For any fixed $q>0$, divide the sum of powers by $R^k$ and take
+Riemann sums as $R\to\infty$. The exponential decay controls the
+tail and the limit is $(2\pi)^{-k}\int_{\R^k}g_l(|\xi|)^q\dd\xi$.
+This proves sharpness of the constants in Theorem~\ref{th:sum}.
+For $N/R^k\to s_0\in(0,\infty)$ the same argument on frequency
+balls shows that the differences between the three expressions in
+\eqref{eq:product}, divided by $R^k$, tend to zero.
+Indeed the limiting radius is $(s_0/L_k)^{1/k}$ by the lattice
+count, and the logarithm is continuous on every fixed ball.
+
+For the failure at small powers, put $Q_0=(0,1)^k$ and take
+a small cube $W$ about its center $y_*$. The open set
+\[
+          ((0,l)\times Q_0)\ \cup\ ((-1,l+1)\times W)
+\]
+has both actual openings equal to $W$ and the same interior slab
+as the unit-base product. By uniqueness its transmission is the
+compression of that product operator to $W$. The product kernel
+is continuous by the uniformly convergent sine series with
+coefficients $g_l(\pi|j|)$. At $(y_*,y_*)$ it is strictly positive
+already from the first summand, all summands there being nonnegative.
+Thus for sufficiently small $W$ the kernel on $W\times W$ is at
+least a fixed $c>0$. Its first singular value is at least $c|W|$
+by testing the normalized indicator.
+
+Use $N$ separated horizontal translates, with $|W|=1/N$ in each.
+Their union is bounded for each $N$ and has both end areas equal
+to one. The operator is a direct sum, so the sum of $q$th powers
+is at least $c^q N^{1-q}$. This tends to infinity for $0<q<1$ and
+completes the proof of Theorem~\ref{th:sum}.
+
+\section{Ordered minors and transmission in the plane}\label{sec:ordered}
+
+Keep the length $l$, energy $E<\pi^2/l^2$ and actual openings of
+Section~\ref{sec:intro}. Write $P_i:L^2(S_i)\to L^2(\R^k)$ for zero
+extension at $i=0,l$, and $U=P_l^* C P_0$ for the restriction of
+the full slab transmission $C=g_l(|D|)$, convolution by $K_l$.
+
+\begin{theorem}\label{th:ordered}
+Suppose $k=1$. Enlarge $G$ to $G'$ between the same cutting planes
+with the same or larger openings and denote by $T'$ the transmission
+of $G'$ restricted to the original openings. For every $n\ge1$ and
+$q>0$,
+\begin{equation}\label{eq:ordered}
+ \begin{aligned}
+   \mathcal P_n(T)&\le\mathcal P_n(T')\le\mathcal P_n(U),\\
+   \mathcal S_q(T)&\le\mathcal S_q(T')\le\mathcal S_q(U).
+ \end{aligned}
+\end{equation}
+Each quantity is nondecreasing and log-convex in $E$, with
+log-convexity understood in the multiplicative interpolation sense.
+In particular \eqref{eq:ends} holds with its sharp constant for
+every real $q\ge1$ in the plane.
+\end{theorem}
+
+Using the larger openings in place of the restrictions in the
+first inequalities only increases the individual singular values
+on the right, by the ideal property. The key planar fact concerns
+ordered paths. The disjoint-path determinant ratio has its
+precedent in Ingerman's formula for resistor networks
+\cite[Lemma~4.1 and Theorem~4.2]{CIM}, reproduced in
+\cite[Theorem~4.3 and Corollary~4.4]{Fomin}. Ingerman and
+Morrow~\cite{IM} proved kernel determinant inequalities for
+conductivity on a simply connected planar region.
+Fomin~\cite[Theorem~6.4, p.~14, and Theorem~7.2, p.~16]{Fomin}
+gives nonnegative expansions for minors of walk and hitting matrices
+under a crossing hypothesis, which already yield coefficientwise
+domain comparison for discrete walks. Furthermore, in
+\cite[Theorem~7.5 and the paragraph following it, p.~17]{Fomin},
+Fomin indicates how to pass from discrete hitting matrices to
+continuous planar Brownian hitting distributions and densities by
+discrete approximation, leaving technical details out. We give a
+direct lattice calculation and continuum limit for rough open slabs
+that also keeps track of the energy $E$ and of the increment under
+enlargement.
+
+\subsection*{The lattice calculation}
+Use the square lattice of mesh $h=l/m$, $m\ge3$. Keep a finite
+set $V$ of vertices in the interior rows $h,\ldots,l-h$, with
+nearest-neighbor adjacency matrix $A_V$. Let
+\[
+                    M_V=dI-A_V,\qquad d=4-Eh^2 .
+\]
+For sufficiently small $h$, $d>\|A_V\|$ uniformly in $V$.
+Indeed the horizontal contribution to the norm is at most two,
+and the vertical one at most $2\cos(\pi/m)$ by the sine basis.
+The estimate holds simultaneously for energies bounded above by
+any fixed $E_0<\pi^2/l^2$.
+
+Take lists $a=(a_1,\ldots,a_n)$ in the first interior row and
+$b=(b_1,\ldots,b_n)$ in the last, each ordered strictly from left
+to right. Extend the inverse by zero at missing vertices. Then
+\begin{equation}\label{eq:walkminor}
+       \det\big((M_V^{-1})_{a,b}\big)
+         =\sum_{\mathcal L}
+                 \frac{\det M_{V\setminus W(\mathcal L)}}{\det M_V},
+\end{equation}
+where $\mathcal L$ ranges over families of vertex-disjoint simple
+paths joining $a_i$ to $b_i$ for all $i$, and $W(\mathcal L)$ is
+the union of the vertex sets of the paths in $\mathcal L$, including
+the endpoints.
+
+Indeed both sides vanish for a missing endpoint. Otherwise add
+$z_i$ to the entry of $M_V$ in row $b_i$, column $a_i$. The
+coefficient of $z_1\cdots z_n$ in the determinant is the left
+side of \eqref{eq:walkminor} times $\det M_V$, by the matrix
+determinant lemma. Removing the marked edges $b_i\to a_i$ from
+the permutation cycles leaves disjoint paths from the first list
+to a permutation of the second, together with the cycles on the
+unused vertices. Extend the paths vertically to the two outer
+rows. An inversion forces an intersection by planar separation,
+and lattice edges intersect only at vertices. Thus the permutation
+is the identity. A path of length $r$ closes with its marked edge
+to a cycle of sign $(-1)^r$, canceled by the signs of its $r$
+off-diagonal entries. Summing over the unused vertices proves
+\eqref{eq:walkminor}.
+
+For $W=W(\mathcal L)$ the ratio in \eqref{eq:walkminor} equals
+\[
+ d^{-|W|}\exp\left(\sum_{j\ge1}
+     \frac{\tr A_V^j-\tr A_{V\setminus W}^j}{j d^j}\right)
+\]
+by the logarithm series. The differences count closed walks
+meeting $W$. Their counts increase under enlargement, and all
+old path families remain available. Hence each minor and its
+increment under enlargement are sums of powers $d^{-r}$ with
+nonnegative coefficients independent of $E$. They are nondecreasing
+and log-convex in $E$, the latter by H\"older's inequality.
+
+\subsection*{Passage to the mixed form}
+Take nonnegative smooth compactly supported data $f_1,\ldots,f_n$
+on $S_0$ and $u_1,\ldots,u_n$ on $S_l$, with separated supports
+ordered from left to right on each opening. We transfer the preceding
+properties to
+\begin{equation}\label{eq:continuousminor}
+                       \det\big(\langle u_i,Tf_j\rangle\big)_{i,j=1}^n .
+\end{equation}
+
+Triangulate each grid square by the same diagonal and use continuous
+piecewise affine functions. In the closed strip keep the interior
+nodes whose closed stars, the unions of triangles incident to them,
+are contained in $O$. This selection respects inclusion since
+only the interior slab and the two openings enter it. The interior
+nodal functions belong to $H^1_0(G)$ by the cutoff criterion before
+Lemma~\ref{lem:kernel}. Their spans approximate every element of
+$H^1_0(G)$ in $H^1$ as $h\to0$, by density and nodal interpolation
+of compact smooth functions.
+
+Keep the gradient form and use vertex quadrature for the mass,
+giving each vertex one third of the triangle area. The interior
+matrix is exactly $M_V$. Each right triangle contributes half
+the sum of squared differences on its two legs to the gradient
+energy. The diagonal has no coupling, and each interior node has
+mass weight $h^2$. The only couplings from the boundary rows to
+the interior are vertical, with matrix entry $-1$.
+
+Prescribe the sampled data on the outer rows and set every discarded
+interior node to zero. For small $h$ all boundary nodes carrying
+data and their vertical neighbors have their relative stars inside
+$O$. Minimizing the discrete form over the retained interior nodes
+gives the Schur complement. Its negative mixed form is the pairing
+of the sampled data through $(M_V^{-1})_{b,a}$ on the two adjacent
+interior rows, since the two boundary rows have no direct coupling.
+The determinant of the pairings is a nonnegative linear combination
+of \eqref{eq:walkminor} by multilinearity and ordering of the
+supports. The coefficients are independent of energy and of the
+choice between the two domains.
+
+For clarity, the mass quadrature error on piecewise affine $v,w$
+is at most $C h^2\|\nabla v\|_2\|\nabla w\|_2$. On each triangle
+subtract constants from both entries using exactness of vertex
+quadrature on affine functions (in particular, on products with one
+constant factor), then bound the oscillations by diameter times
+gradient. Thus the discrete forms are uniformly coercive on the
+interior spaces by vertical Poincar\'e. Interpolate smooth liftings
+supported in $O$ near the prescribed openings. For small $h$, these
+interpolants are admissible and differ from the boundary-row liftings
+by elements of the retained interior space (hence define the same
+discrete minimizer), and they converge in $H^1$. Approximate the
+Dirichlet corrections by the interior spaces. The resulting trials
+have residual tending to zero against all interior tests of unit $H^1$
+norm by the weak equation and the quadrature bound. Coercivity
+then gives convergence of the discrete solutions in $H^1$. The
+negative mixed forms converge to the desired pairings by
+\eqref{eq:cross}. This proves nonnegativity and the two energy
+properties for \eqref{eq:continuousminor} and for its increment
+on enlargement. For the full strip take an exhaustion by rectangles,
+using the same coercivity and compact approximation for convergence
+of the corrections.
+
+\subsection*{From minors to singular values}
+Compress the three operators to the normalized indicators of
+the pieces of each opening in consecutive mesh intervals, omitting
+null pieces. Their ordered minors inherit the preceding assertions
+by nonnegative smooth approximation inside the openings and the
+interval interiors. The interval endpoints form a null set.
+The entries of the $n$th exterior power in the ordered wedge bases
+are just these minors. Its operator norm is the product of the
+first $n$ singular values. For a nonnegative matrix the operator
+norm is the supremum of pairings against nonnegative unit vectors
+on both sides. It therefore preserves entrywise order and
+log-convexity in the parameter, by H\"older on each pairing.
+Take refining partitions. The projections converge strongly to
+the identity, hence the compressed operators converge in norm by
+compactness. This proves the product assertions in
+Theorem~\ref{th:ordered}.
+
+The power comparisons follow by integrating positive parts of
+logarithms as at the end of Section~\ref{sec:middle}. For energies
+$E_0,E_1$ and $0<\theta<1$, the comparison sequence at
+$(1-\theta)E_0+\theta E_1$ consists of the decreasing products
+$s_j(E_0)^{1-\theta}s_j(E_1)^\theta$. Sum their $q$th powers and
+apply H\"older again. Finiteness even for $U$ follows by smoothness
+of the kernel on a bounded rectangle. Indeed cut off smoothly in
+the output on a larger interval and truncate its periodic Fourier
+series. The Hilbert--Schmidt errors decay faster than every inverse
+power of the truncation rank.
+
+Finally $U=(C^{1/2}P_l)^*C^{1/2}P_0$. For $q\ge1$, scalar Jensen
+on an eigenbasis of $P_i^*CP_i$ gives
+\[
+       \tr (P_i^*CP_i)^q\le \tr P_i^*C^qP_i
+             =\frac{A(i)}{(2\pi)^k}\int_{\R^k}g_l(|\xi|)^q\dd\xi .
+\]
+The last identity follows by taking the squared Hilbert--Schmidt
+norm of $C^{q/2}P_i$. Exterior powers and the same logarithm argument
+as for \eqref{eq:mirror} give \eqref{eq:ends} in the plane by
+\eqref{eq:ordered}. Sharpness follows from Section~\ref{sec:sharpness}
+(for $k=1$).
+
+\section{Moving one side wall in higher dimensions}\label{sec:wall}
+
+For any $k$, enlargement increases the transmission kernel on
+the original openings by the positive-part comparison of
+Lemma~\ref{lem:kernel}, applied to the nested solutions. Thus
+$\mathcal S_{2m}$ is nondecreasing for every positive integer $m$.
+Indeed expand $\tr(T^*T)^m$ as the integral of a cycle of $2m$
+nonnegative kernels, alternating $T$ and $T^*$. The same argument
+compares with the full-slab transmission $U$ restricted to the two
+openings (defined in Section~\ref{sec:ordered}).
+For $k\ge2$ this exhausts the powers with either universal comparison.
+
+\begin{theorem}\label{th:wall}
+Fix $k\ge2$, $l>0$, $E<\pi^2/l^2$ and $q>0$ outside the positive
+even integers. There exist rectangular boxes $Q_-\subset Q_+$ in
+$\R^k$ differing in the position of a single face, and nonempty
+openings $S_0,S_l\subset Q_-$, such that the transmission operators
+$T_\pm$ through $(0,l)\times Q_\pm$ between the same two openings satisfy
+\begin{equation}\label{eq:wall}
+             \mathcal S_q(T_-)>
+                  \max\{\mathcal S_q(T_+),\mathcal S_q(U)\}.
+\end{equation}
+The openings are finite unions of balls. All sections other than
+the two openings can be taken convex or empty.
+\end{theorem}
+
+The distinction in \eqref{eq:wall} is between the actual singular
+sums. For $q\ge1$ it does not reverse the proposed end-area comparison
+\eqref{eq:ends} (while for $0<q<1$, Theorem~\ref{th:sum} shows
+that no finite bound based on the two end areas alone is possible).
+We first isolate a negative entry of a matrix derivative (compare
+the differential criterion in \cite[Theorem~3, p.~97]{DLQ} for
+$1<q<\infty$), then arrange that the change in the reflected kernel
+selects this entry.
+
+\begin{lemma}\label{lem:badmatrix}
+For $q$ as in Theorem~\ref{th:wall}, set $d=\lfloor q/2\rfloor+1$
+and $n=d+1$. For sufficiently small $p>0$ the real $n\times n$ matrix
+\[
+             M_{ij}=p^{2(i-j)^2-(i-j)},\qquad 1\le i,j\le n ,
+\]
+is invertible and satisfies
+\[
+ D F_M[e_1e_n^{\mathsf T}]<0,\qquad
+           F(X)=\tr (X^{\mathsf T}X)^{q/2}.
+\]
+Here $e_i$ denotes a coordinate vector.
+\end{lemma}
+
+\begin{proof}
+Put $r=q/2-1$. At an invertible matrix, trace differentiation gives
+\[
+        D F_M[Y]=q\tr\big((M(M^{\mathsf T}M)^r)^{\mathsf T}Y\big).
+\]
+The matrix $M$ tends to the identity. Its first subdiagonal is $p$
+and its first superdiagonal is $p^3$. At distance $s>1$ from the
+diagonal its entries are $O(p^{s+1})$. Hence $B=M^{\mathsf T}M-I$
+has diagonal $O(p^2)$, adjacent entries $p+O(p^2)$ and entries
+$O(p^{s+1})$ at distance $s>1$. Indeed in a given row of $M$
+the exponent in a column equals its distance to the diagonal only
+on the diagonal and the first subdiagonal. Two columns more than
+one apart cannot both have equality.
+
+In the binomial expansion of $(I+B)^r$ the only walk from $1$ to
+$n$ contributing at order $p^d$ consists of $d$ successive steps
+to the right. Any longer step costs more powers than its length,
+and diagonal steps cost at least two. The terms after the $d$th
+power total $O(p^{d+1})$ by norm convergence. Multiplying on the
+left by $M$ leaves this leading term unchanged since every
+off-diagonal step in its first row also costs more than its length.
+Thus
+\[
+       \big(M(M^{\mathsf T}M)^r\big)_{1n}
+                   =\binom rd p^d+O(p^{d+1}).
+\]
+Exactly one factor in $r(r-1)\cdots(r-d+1)$ is negative, including
+when $d=1$. This proves the strict sign.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:wall}]
+By dilation take $l=1$, replacing the energy by $l^2 E$ and
+using $E$ for the rescaled energy. The common scaling of the
+singular values leaves the comparison unchanged. Put
+$\alpha=\sqrt{\pi^2-E}$, $\gamma=(k-1)/2$ and write $K(r)$
+for the radial kernel $K_1$ at distance $r$. We use
+\begin{equation}\label{eq:walltail}
+                K(r)\sim c\,r^{-\gamma}e^{-\alpha r}
+                       \quad(r\to\infty),\qquad c>0 .
+\end{equation}
+Indeed Euler's sine product expresses $g_1(|\xi|)$ as
+$\mathbb E\exp((E-|\xi|^2)Z)$, with $Z$ the sum of independent
+exponentials of rates $\pi^2 j^2$, $j\ge1$. The sum is finite
+almost surely by its finite mean. Omitting the first exponential
+gives $Z'$, so the density of $Z$ is
+\[
+       \pi^2 e^{-\pi^2 t}\mathbb E[e^{\pi^2 Z'}{\bf1}_{Z'\le t}].
+\]
+The expectation tends to a finite positive constant by the product
+over $j\ge2$. Fourier inversion therefore writes $K(r)$ as the
+integral over $t>0$ of
+$(4\pi t)^{-k/2}\exp(-r^2/(4t)-\alpha^2t)$ times a bounded function
+with a positive limit at infinity. The inversion is justified
+by integrability of the positive multiplier and Tonelli.
+Set $t=r e^v/(2\alpha)$ and $v=w/\sqrt r$. After division by
+$r^{-\gamma}e^{-\alpha r}$ the integrand in $w$ tends to a
+positive multiple of $e^{-\alpha w^2/2}$ and is bounded for $r\ge1$
+by $C_0 e^{C_0|w|-\alpha w^2/2}$ since $\cosh v\ge1+v^2/2$.
+This proves \eqref{eq:walltail}.
+
+On a rectangular box $Q$ the product transmission is the restriction
+of $g_1(\sqrt{H_Q})$ to the openings, where $H_Q$ is the Dirichlet
+Laplacian. This follows by the same sine expansion as for a cube.
+The kernel is smooth in both interior variables by exponential decay
+of the coefficients. It is the alternating sum of free kernels over
+the rectangular images of the input. Indeed extend smooth compact
+data oddly across each face and periodically in every coordinate.
+Convolution with $K_1$ acts on the extended sine modes by the
+stated multiplier. Summing over reflected copies gives the image
+formula with absolute convergence by \eqref{eq:walltail}.
+
+Choose $M,p,n$ as in Lemma~\ref{lem:badmatrix} and fix $c_1>0$
+by $p=e^{-\alpha c_1^2/4}$. For $R$ tending to infinity let
+$b=R^{3/4}$. Take the following top and bottom points in $\R^k$,
+respectively, indexed by $1\le i,j\le n$.
+\[
+ \begin{aligned}
+   x_i&=c_1(i-1/4)\sqrt R\,e_1+(R-b u_i)e_2,
+               &u_i&={\bf1}_{i\ne1},\\
+   y_j&=c_1j\sqrt R\,e_1+b v_j e_2,
+               &v_j&={\bf1}_{j\ne n}.
+ \end{aligned}
+\]
+For each kernel evaluated on these lists, multiply row $i$ by
+$e^{-\alpha b u_i}$ and column $j$ by $e^{-\alpha b v_j}$,
+then divide the matrix by
+\[
+                   d_R=c R^{-\gamma}e^{-\alpha R}e^{-\alpha c_1^2/32}.
+\]
+The resulting free matrix $M_R$ tends to $M$. In fact
+\[
+ |x_i-y_j|=R-b(u_i+v_j)+\tfrac12 c_1^2(i-j-1/4)^2+o(1),
+\]
+so the weights cancel the linear shifts in \eqref{eq:walltail}.
+
+Use $Q_+=(-10R,10R)^k$ and $Q_-=Q_+\cap\{y:y\cdot e_1>-R\}$.
+Reflecting $y_j$ in the new face gives $y'_j$ with
+\[
+       |x_i-y'_j|
+          =\sqrt5 R-\frac{b}{\sqrt5}(u_i+v_j)+O(\sqrt R).
+\]
+Indeed the first coordinate difference has magnitude $2R+O(\sqrt R)$
+and the second is $R-b(u_i+v_j)$, with $b^2/R=\sqrt R$.
+In the weighted matrix of this reflection the ratio of each entry
+to entry $(1,n)$ is
+\[
+          \exp\big(-\alpha(1-1/\sqrt5)b(u_i+v_j)+O(\sqrt R)\big).
+\]
+All these ratios tend to zero except at $(1,n)$. That entry after
+scaling is a positive number $\tau_R$ with
+$\log\tau_R=-\alpha(\sqrt5-1)R+O(\sqrt R)$.
+
+In both boxes the remaining images, apart from the direct point
+and the indicated reflection in $Q_-$, have distances at least
+$10R$ for large $R$. Their total after weighting and division is
+$o(\tau_R)$ by \eqref{eq:walltail}, since the number within radius
+$jR$ is $O_k((1+j)^k)$ by the translation periods of at least $22R$.
+Consequently the two scaled matrices satisfy
+\[
+               M_{R,+}=M_R+o(\tau_R),\qquad
+               M_{R,-}=M_R-\tau_R e_1e_n^{\mathsf T}+o(\tau_R).
+\]
+The derivative in Lemma~\ref{lem:badmatrix} is continuous near $M$, so
+\[
+  F(M_{R,-})>\max\{F(M_R),F(M_{R,+})\}
+\]
+for all sufficiently large $R$. Fix such an $R$.
+
+Take balls of volumes $\eta e^{-2\alpha b u_i}$ about $x_i$ on
+top and $\eta e^{-2\alpha b v_j}$ about $y_j$ on the bottom.
+For small $\eta>0$ they are disjoint on each plane and contained
+in $Q_-$. Use their unions as the two openings. They can be
+realized in each longer box $(-1,2)\times Q_\pm$ by removing
+only the relatively closed complements of the openings on the two
+cutting planes.
+
+Rescale unitarily to copies of the unit ball with probability
+volume. Divide the operators by $\eta d_R$. The rescaled kernels
+then carry exactly the row and column weights above from the square
+roots of the volumes. They converge smoothly on these balls to
+the entries of the corresponding matrices as $\eta\downarrow0$.
+The limiting operators act by the matrices on constant functions
+on the balls and vanish on their orthogonal complements.
+The convergence of the singular sums holds for every $q>0$.
+Indeed cut off smoothly on larger output cubes and extend
+periodically. The output Fourier truncation at frequency $L$
+has rank $O_n((1+L)^k)$ for fixed $k$ and Hilbert--Schmidt error
+$O_N(L^{-N})$ for every $N$, uniformly for small $\eta$.
+This bounds the singular tails by arbitrarily high inverse powers.
+The strict matrix comparison thus persists for small enough
+$\eta$. Restoring the common scale gives \eqref{eq:wall}.
+\end{proof}
+
+\section{Prescribing an ordered family with fixed openings}\label{sec:windows}
+
+Fix the horizontal dimension $k\ge2$, height $l>0$, $E<\pi^2/l^2$. Fix any two bounded nonempty open end sets $S_0,S_l$ and an open bounded horizontal rectangle $B$ containing both closures. Sections at the two planes are exactly these sets.
+
+\begin{theorem}\label{th:univ} Let $\mathcal M$ be a finite family of entrywise nonnegative real $m\times n$ matrices, and $p>0$. There exist sequences of isometries $I_j:\mathbb C^n\to L^2(S_0)$ and $O_j:\mathbb C^m\to L^2(S_l)$ ($j\ge1$) given by normalized indicators of disjoint balls at each end, positive numbers $c_j\to0$, and for each $M\in\mathcal M$ transmission operators $T_{j,M}$ such that
+\[
+             \|c_j^{-1} T_{j,M}-O_j M I_j^*\|_{\mathfrak S^p}\to0
+             \qquad\text{as }j\to\infty .            \tag{W}
+\]
+Here $\|V\|_{\mathfrak S^p}=\mathcal S_p(V)^{1/p}$ also for $p<1$. The interiors are the full product $(0,l)\times B$ with finitely many flat horizontal screens (each removing a relatively closed subset of a horizontal plane). Only the opening on the middle plane varies with $M$ for each fixed $j$, increasing under entrywise order, while the other interior screens remain fixed. In particular the domains are nested for ordered matrices. Almost every section of every slab is the same rectangle. One may even require connected interiors.
+\end{theorem}
+
+Thus for every $q>0$ other than positive even integers, enlarging one middle opening can strictly decrease the sum of the $q$th powers for any prescribed ends. For this use the negative derivative at entry $(1,n)$ in Lemma~\ref{lem:badmatrix} and a small increase of that entry. For an increase of just one round window use the construction below. Singular sums converge after rescaling by (W) with $p=q$, for example by the singular value inequality for sums, which bounds the tail after the target rank by the singular values of the error. Moreover choose a pair of matrices giving this strict reversal, then take the same tensor power of both as in Simon~\cite[p.~474]{Simon}. Singular sums multiply and entrywise order persists. Thus widening passages on a single interior screen (while keeping all other screens fixed), possibly with several windows enlarged, gives arbitrarily large ratios. For $\mathcal P_n$ with $n\ge2$, compare the identity matrix of size $n$ with the all-ones matrix of that size. The latter product is zero. Arbitrarily small positive perturbations and approximation give arbitrarily large ratios with positive denominators, for example by adding a small multiple of the identity and a smaller multiple of the all-ones matrix to both targets. In contrast $\mathcal P_1$ is monotone by nonnegative kernel comparison. The screen comparisons are between bounded domains. They make no assertion of reversal against $U$, and for $q\ge1$ they do not contradict the proposed end-area bound \eqref{eq:ends}.
+
+\subsection*{Rectangular chambers with small round windows}
+
+Let $a=l/2$. Choose distinct points $y_s$ in the bottom opening with distinct first coordinates and points $x_r$ in the top opening with distinct second coordinates. In the lower half use rectangular chambers with bases $C_s$ formed by taking small disjoint open intervals about the first coordinates and the remaining coordinates of $B$ in full. In the upper half do the same with the second coordinates and bases $D_r$. Take positive gaps in each list and fix a point $z_{rs}$ strictly inside each $D_r\cap C_s$. The two half systems meet through disjoint middle windows
+\[
+                W_{rs}=B_k(z_{rs},\epsilon b_{rs}),
+\]
+open balls in $\R^k$ with fixed nonnegative radii factors, zero meaning no window. Take $\epsilon$ small. At first use small equal balls at the $y_s,x_r$ as actual end openings, inside their respective chambers. These geometries and all subsequent ones are open sets. Namely use the specified open regions between cuts, include just the open windows on each cut, and extend past the outer planes by collars.
+
+For the energy form $Q$ on the zero-boundary space of this chamber domain consider the middle functional
+\[
+                      F_f(v)=\sum_{r,s}\int_{W_{rs}} f(y)v(a,y)\dd y .
+\]
+Use real functions and a continuous $f$ near the finitely many centers. Denote by $[F_f,F_g]$ the inner product of its Riesz representative and that for $g$. We have with $d=k+1$
+\[
+     \epsilon^{-d}[F_f,F_g]\longrightarrow
+           \kappa\sum_{r,s} b_{rs}^{d} f(z_{rs})g(z_{rs}),             \tag{C}
+\]
+where $\kappa>0$ is independent of the configuration.
+
+For details, on $\mathbb R^d$ with a screen on $\{t=0,\ |y|\ge1\}$ let $\kappa$ be the squared dual norm of integration on the unit window, using the gradient norm on compact smooth tests in the complement of the screen. It is finite and positive by Sobolev in $d\ge3$, the local trace inequality and a positive bump. The same bound holds on the homogeneous Sobolev space of functions in $L^{2d/(d-2)}$ with square integrable gradient whose plane trace vanishes a.e. outside the unit window. Indeed first cut off at infinity, with derivative error bounded by the critical norm on the outer annulus. Contract slightly by dilation so that the trace support lies strictly inside the window. A smooth horizontal cutoff then splits the function into a part supported off the screen and one with zero trace on the whole plane. The latter splits into two half-space Dirichlet functions by the height cutoff criterion in Section~\ref{sec:ends}. This proves approximation. Dilation gives squared dual norm $\kappa b^d$ at radius $b$.
+
+For the lower bound on $\epsilon^{-d}[F_f,F_f]$ in (C) insert disjoint compact tests at scale $\epsilon$ at the centers with amplitude $\epsilon^{-(d-2)/2}$. Their energies tend to the summed gradient energies, and their pairings divided by $\epsilon^{d/2}$ tend to the sum of the window integrals weighted by the center values. Take the supremum using the Hilbert direct sum. For the upper bound take maximizing vectors of $Q$ norm one, extended by zero. The zero functional needs no argument. Along a subsequence they converge weakly in $H^1_0((0,l)\times B)$ to $v$, strongly in $L^2$. Blow up at each active center with the inverse amplitude. The resulting functions have bounded homogeneous norms and critical norms, so converge weakly along a further subsequence and weakly in local $H^1$. Each limit has trace zero outside its own window, by testing on compact subsets there. The sum of the squared gradient norms of the limits is at most $1-Q(v,v)\le1$. Indeed subtract $v$ before taking the disjoint local energies, using strong mass convergence. Its scaled gradients and critical norms vanish locally by absolute continuity of integrals. Take successively larger fixed balls in the blown-up coordinates. Weak trace convergence against the constant on each window now gives the upper bound by the direct sum inequality. Polarize to obtain (C).
+
+\subsection*{The point matrix}
+
+The half-chamber transmission kernels are smooth in the interior coordinates of their two bases by the product sine expansion. They are strictly positive there. For instance the Euler product gives the multiplier as $a^{-1}\mathbb E\exp((E-\rho)Z)$ at horizontal eigenvalue $\rho$, with $Z$ a sum of independent exponentials of rates $\pi^2 j^2/a^2$. Thus the kernel is a positive mixture of strictly positive Dirichlet heat kernels on the rectangle. Positivity is pointwise, since the mixture over some compact time interval of positive mass already has a continuous positive lower bound on any compact pair of interior sets.
+
+Write $f_s$ for the column from $y_s$ to the middle in its lower chamber, extended by zero on the other windows. Write $g_r$ for the column from $x_r$ in the upper one. The kernel of the full transmission between the two points equals $[F_{g_r},F_{f_s}]$. Indeed \eqref{eq:middle} identifies the Riesz representatives for smooth end data and Section~\ref{sec:middle} factors transmission by their inner product. Apply this formula to the integrals of the smooth half-chamber columns against the end data. Continuity of the plane trace and smooth parameter dependence justify the integrals, including differentiation in either pole. This proves a smooth kernel formula in fixed neighborhoods of the point lists, with $\epsilon$ held fixed.
+
+For each matrix use
+\[
+      b_{rs}=\left(\frac{M_{rs}}
+              {\kappa f_s(z_{rs})g_r(z_{rs})}\right)^{1/d}.
+\]
+These choices preserve entrywise order. Formula (C) gives convergence of the point matrix divided by $\epsilon^d$ to $M$. If connectedness is desired add the same positive number tending to zero to every entry of every matrix first, and make subsequent choices at fixed positive entries.
+
+At fixed $\epsilon$ give all the small end balls common volume $\eta$ and rescale them unitarily to unit balls with probability volume. The transmission divided by $\eta$ then converges in every $\mathfrak S^p$ to the point matrix acting on constant functions and zero on their orthogonal complements. In fact its rescaled kernels converge smoothly on the balls to their center values. Extend with a fixed smooth cutoff in the output on a larger box and periodize. Truncation to frequencies of length at most $L$ has rank $O(L^k)$ and Hilbert--Schmidt error $O_N(L^{-N})$ uniformly in small $\eta$ for each $N$. This proves the assertion by summing singular values, as in Section~\ref{sec:wall}.
+
+\subsection*{Replacing chambers and small ends by screens alone}
+
+Keep $\epsilon,\eta$ fixed for this step. Let $U_0,U_l$ denote the unions of small end balls. We show that the transmission just constructed, extended by zero to the prescribed openings, is the $\mathfrak S^p$ limit of transmissions through the full product with finitely many horizontal screens. Use the same middle window list and open all of $B$ between cuts. Impose openings $U_0,U_l$ at heights $\tau,l-\tau$ with $\tau\downarrow0$. At a finite mesh of cuts strictly between $\tau,a$ impose opening $\bigcup C_s$, and between $a,l-\tau$ impose $\bigcup D_r$. Use mesh tending to zero, including the distances to the nearest cuts at the ends of the two intervals. Prescribe the original $S_0,S_l$ on the actual outer planes. Each screen removes a relatively closed set from a horizontal plane, so these are legitimate open slabs. With positive window radii all layers communicate, since between consecutive screens the entire box is open.
+
+For smooth compact data on $U_0,U_l$ the mixed forms converge to those of the chambers. Here are the domain details. Use fixed smooth liftings in narrow columns over the small balls, valid in every approximant. Each zero-boundary space is a subspace of the full box Dirichlet space. Every compact smooth zero-boundary test in the chamber geometry is eventually admissible, since its support stays away from the two outer planes. Conversely a bounded sequence of zero-boundary vectors with weak $H^1$ limit has a limit supported in the chamber closures in each half. Outside the lower chambers, for instance, the traces vanish on every lower mesh cut. The $L^2$ norm on any intervening interval away from the ends is bounded by the mesh times the vertical derivative norm, by integrating from a cut. The middle trace of the limit is supported on the closed windows by weak trace convergence. The limit belongs to the chamber Dirichlet space. Indeed split by smooth cutoffs supported in disjoint small cylinders about the windows inside the matching pairs of chambers, equal to one near the closed windows. For these pieces apply the inward contraction and trace approximation above about their respective centers. The remaining piece has zero middle trace, and on each rectangular half chamber it belongs to the zero-boundary space by the zero-extension characterization for a box and the positive gaps. These facts prove strong convergence of the correcting solutions in the full energy norm. Explicitly, boundedness follows from common coercivity, tests identify the unique weak limit and testing with the corrections gives convergence of norms. Apply the mixed form identity.
+
+If nonnegative smooth input is supported in $S_0\setminus\overline{U_0}$, its full free solution tends uniformly to zero on $U_0$ at height $\tau$, by the sine formula and smooth compact data. This dominates the trace of the actual solution there, which is zero elsewhere at that cut. On the remaining strip compare with the free solution from that trace by the positive-part test. The trace is in $H^{1/2}$ by extension, and the positive part of the excess has zero end traces and satisfies the same interior cutoff criterion as in Lemma~\ref{lem:kernel}. The far inward derivative is thus bounded by the trace supremum times the mass of the free transmission kernel of length $l-\tau$, uniformly tending to zero. Apply the adjoint for data outside $\overline{U_l}$.
+
+All kernels are bounded by the same free peak at length $l$. Their integrals on the complement of $U_l\times U_0$ therefore tend to zero by the preceding tests, exhaustion and null boundaries of the small balls. On the small product we have convergence of integrals by the mixed forms and the same approximation. For convergence in $L^1$ there as well, fix $\delta$ with $0<\delta<a$. Restrict the original chamber geometry within depth $\delta$ from both ends to the straight small columns over $U_0,U_l$, including just those openings at depth $\delta$. This smaller geometry lies in every screened geometry with $\tau<\delta$, and in the original chambers. Its kernel is therefore a common lower bound by nonnegative domain comparison. As $\delta$ decreases the restricted chambers exhaust the original chambers, and mixed forms converge by compact approximation with fixed liftings over the small balls. Thus the integral of the common lower bound tends to that of the target. This proves $L^1$ convergence and hence Hilbert--Schmidt convergence by uniform boundedness.
+
+The uniform singular tails of Section~\ref{sec:ends} apply since every domain lies in the same box. Applying the singular number inequality for differences gives $\mathfrak S^p$ convergence.
+
+Choose successive approximations in the order just proved, first the small middle scale, then the end volume, then the screen spacing and $\tau$. At each stage the previous scalings are fixed, and the family is finite. With $c_j=\eta_j\epsilon_j^d$ the three errors in (W) therefore tend to zero by a diagonal choice. The ordinary singular number bound for sums suffices also for $p<1$. Every choice except the middle openings was common to all matrices. This proves the theorem.
+
+\section{Changing the energy}\label{sec:energy}
+
+We complete the proof of Theorem~\ref{th:class}. First, for any
+dimension, matrix elements of $T$ on pairs of nonnegative inputs
+are nondecreasing and log-convex in $E$. Here is a direct argument.
+For a nonnegative smooth compact input $f$ use the lifting
+$u_h=(1-t/h)_+f$ with small $h$, admissible by the height cutoff
+criterion. The right hand side for the Dirichlet correction on a
+zero-boundary test $v$ is
+\[
+  -Q(v,u_h)= h^{-1}\langle v(h),f\rangle
+       -\int_0^h (1-t/h)\langle v(t),(-\Delta_y-E)f\rangle\dd t .
+\]
+The first term has dual norm $O(h^{-1/2})$, the second
+$O(h^{3/2})$, since $\|v(t)\|_2\le\sqrt t\,\|\partial_t v\|_2$.
+Do the same from the other end. The lifting supports are disjoint,
+so the pairing of the two corrections in $Q$ equals the transmission
+pairing as in \eqref{eq:middle} and its factorization. Thus the
+cross error is $O(h)$ by uniform coercivity at fixed energy, and
+the desired pairing is a limit of pairings of the Dirichlet resolvent on two
+nonnegative plane sources independent of $E$. At fixed $h$ these
+sources can be approximated in dual norm by positive averages in
+thin layers, by the same trace estimate on differences. For
+nonnegative $L^2$ inputs the resolvent pairing is an integral of
+$e^{Et}$ against a positive measure on $t\ge0$, by the spectral
+theorem and the positivity preserving Dirichlet heat semigroup.
+The vertical gap ensures convergence. H\"older, passage to the
+limit and approximation give the claim.
+
+Use finite partitions on the openings as in
+Section~\ref{sec:ordered}. For the norm take the supremum on
+nonnegative unit inputs. For the even powers use their matrix
+cycles, sums of products of nonnegative entries. The claims pass
+to the limit by compactness and the uniform singular tails of
+Section~\ref{sec:ends}.
+All the quantities under consideration tend to zero as
+$E\to-\infty$ on each fixed slab. Indeed the full multiplier and
+the free intermediate sine ratios in Section~\ref{sec:ends} tend
+to zero with integrable majorants, giving this conclusion by the same
+factorization. A nonnegative log-convex function with that limit
+is nondecreasing, by interpolation with a point sufficiently far
+to the left.
+
+\subsection*{Reversal on arbitrarily short energy intervals}
+Take $k\ge2$ and fix $E<\pi^2/l^2$. We show that on every
+neighborhood of $E$ the remaining quantities can strictly
+decrease, and can also violate log-convexity there. We use the
+chambers of Section~\ref{sec:windows} with one window far from the
+others. For a power sum use $M$ from Lemma~\ref{lem:badmatrix}.
+For a product of order $n\ge2$ use $M=I+\mathbf 1\mathbf 1^{\mathsf T}$
+of size $n$, with $\mathbf 1$ the all-ones column. Its determinant
+is positive and its derivative in entry $(1,n)$ is strictly
+negative, since the transposed entry of the inverse is
+$-1/(n+1)$. In either case denote the target function of the
+matrix by $F$. Start at the matrix with entry $(1,n)$ set to
+zero, keeping every other entry unchanged. For the product this
+only increases its determinant and preserves the negative derivative.
+For the power sum the proof of Lemma~\ref{lem:badmatrix} is
+unchanged by setting this first-row entry to zero, since its order
+was strictly higher than its distance. In both cases add back a
+small positive $u$ at that entry and call the new matrix $M$.
+Hence
+$\log F(M+u(e^t-1)e_1e_n^{\mathsf T})$
+is strictly decreasing and strictly concave near zero.
+Indeed its first derivative at zero equals $u$ times a strictly
+negative quantity bounded away from zero for small $u$. Its
+second derivative there differs from the first by $O(u^2)$.
+
+Fix the prescribed nonempty end sets. Order the bottom points
+so $y_n$ is rightmost in coordinate one. Choose the first
+coordinate interval of the containing box to end at $2R$, with
+fixed left endpoint and fixed remaining sides. Extend the last
+lower chamber to $2R$ in this coordinate. Thus it and every
+upper chamber have the form
+\[
+             (b_0,2R)\times D
+\]
+in horizontal coordinates, with $b_0$ and the open rectangle $D$
+fixed for each chamber. Choose the meeting point $z_{1n}$ with
+first coordinate $R$ and other coordinates fixed in the interior
+of the overlap. All other meeting points and both end lists stay
+fixed, strictly inside their respective bases.
+
+In such a long chamber the half transmission kernel from a fixed
+end point to the distant meeting point has the form
+\[
+          C(E')e^{-\lambda(E') R}(1+o(1)),\qquad
+          \lambda(E')=\sqrt{\pi^2/a^2+\lambda_1(D)-E'},
+\]
+uniformly for energies $E'$ near $E$, with $C$ continuous
+and positive. To check this, separate in the long coordinate
+using the normalized product sines on $(0,a)\times D$ with
+Dirichlet eigenvalues $\mu_j$ in increasing order. For a source
+at first coordinate $x<R$ the Green function coefficient at $R$ is
+\[
+  \frac{\sinh(\lambda_j(x-b_0))\sinh(\lambda_j R)}
+       {\lambda_j\sinh(\lambda_j(2R-b_0))},\qquad
+       \lambda_j=\sqrt{\mu_j-E'} .
+\]
+Take the two inward normal derivatives at the end planes, by
+the Green formula or the plane-source limit above. The resulting
+series converges absolutely away from equal first coordinates
+since the derivatives of the product sines grow at most
+polynomially in $\lambda_j$ and the coefficients decay as
+$O(e^{-\lambda_j(R-x)}/\lambda_j)$. The first term has positive
+coefficient since the two inward derivatives of the ground
+sine are positive there. The gap to the next exponent is
+uniformly positive. This proves the assertion. At the other,
+fixed point pairs the kernels converge to finite positive
+limits when $R\to\infty$ and $E'\to E$. At fixed energy use
+monotonicity in the box and bounds by a smaller fixed product
+and by the free kernel. Uniform continuity in energy follows
+by log-convexity and these same bounds on a slightly larger
+energy interval, since the kernel is continuous at interior
+points and its pairings can be tested on shrinking balls.
+
+At energy $E$ choose the radii factors as in
+Section~\ref{sec:windows} for each fixed $R$, making the limiting
+matrix equal to $M$. Keep these factors fixed as the energy
+varies. For $E'=E+t/R$ we have
+\[
+  \lambda(E+t/R)R=\lambda(E)R-\frac{t}{2\lambda(E)}+O(R^{-1}),
+\]
+so the limiting entries given by (C) converge as $R\to\infty$ to
+those of
+\[
+      M+u(e^{\beta t}-1)e_1 e_n^{\mathsf T},\qquad
+      \beta=\frac1{2\lambda_{\rm lower}(E)}
+                     +\frac1{2\lambda_{\rm upper}(E)}>0
+\]
+using the two exponents for the remote pair. The constant
+$\kappa$ in (C) uses only the gradient. For three fixed equally
+spaced $t$ near zero this limit gives both strict decrease and
+strict reversal of the midpoint log-convexity inequality.
+Choose $R$ sufficiently large, then the three approximation
+parameters of Section~\ref{sec:windows} successively small.
+All limits there hold simultaneously at the three fixed energies,
+with identical domain and normalization. Positive homogeneity
+cancels the common scalar in both strict comparisons. This proves
+all the asserted failures, even with prescribed end openings.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{13}
+\bibitem{A}
+G. Auchmuty, \emph{The S.V.D. of the Poisson kernel},
+\href{https://arxiv.org/abs/1610.06836}{arXiv:1610.06836}.
+\bibitem{BO}
+S. Bechtel and E.-M. Ouhabaz,
+\emph{Off-diagonal bounds for the Dirichlet-to-Neumann operator on Lipschitz domains},
+\href{https://arxiv.org/abs/2207.09115}{arXiv:2207.09115}.
+\bibitem{CIM}
+E. B. Curtis, D. Ingerman and J. A. Morrow,
+\emph{Circular planar graphs and resistor networks},
+Linear Algebra Appl. \textbf{283} (1998), 115--150.
+\bibitem{DLQ}
+M. D\'echamps-Gondim, F. Lust-Piquard and H. Queff\'elec,
+\emph{On the minorant properties in $C_p(H)$},
+Pacific J. Math. \textbf{119} (1985), 89--101.
+\bibitem{Fomin}
+S. Fomin, \emph{Loop-erased walks and total positivity},
+\href{https://arxiv.org/abs/math/0004083}{arXiv:math/0004083v1} (2000).
+\bibitem{HMP}
+M. Hauck, C. Ma and D. Peterseim,
+\emph{Local approximation of $A$-harmonic functions and the
+super-localization conjecture},
+\href{https://arxiv.org/abs/2610.25230}{arXiv:2610.25230}.
+\bibitem{IM}
+D. Ingerman and J. A. Morrow,
+\emph{On a characterization of the kernel of the Dirichlet-to-Neumann
+map for a planar region}, SIAM J. Math. Anal. \textbf{29} (1998),
+106--115,
+\href{https://doi.org/10.1137/S0036141096300483}{doi:10.1137/S0036141096300483}.
+\bibitem{Jin}
+K. Jin, \emph{Local approximation widths for elliptic equations with
+measurable coefficients},
+\href{https://github.com/MColbrook/AIM/blob/main/research/solutions/kaiwen-jin-517/paper/main.pdf}{AIM Problem 517}, 2026.
+\bibitem{LW}
+P. Li and J. Wang, \emph{Counting dimensions of $L$-harmonic functions},
+\href{https://annals.math.princeton.edu/articles/11855}{Ann. of Math. (2)
+\textbf{152} (2000), 645--658}.
+\bibitem{LY}
+P. Li and S.-T. Yau, \emph{On the Schr\"odinger equation and the
+eigenvalue problem}, Comm. Math. Phys. \textbf{88} (1983), 309--318.
+\bibitem{Rosen}
+L. Rosen, \emph{Positive powers of positive positive definite matrices},
+Canad. J. Math. \textbf{48} (1996), 196--209.
+\bibitem{Simon}
+B. Simon, \emph{Pointwise domination of matrices and comparison of
+$\mathcal I_p$ norms}, Pacific J. Math. \textbf{97} (1981), 471--475.
+\bibitem{W}
+S. Weissenhofer, \emph{The positive minorant property on matrices},
+Linear Algebra Appl. \textbf{258} (1997), 81--94.
+\end{thebibliography}
+\end{document}
