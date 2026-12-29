@@ -14,14 +14,21 @@ We study the transmission operator mapping Dirichlet data on one opening of a bo
 
 - `paper/slab_transmission_singular_values_v2.pdf`: the paper (v2, 19 pages).
 - `paper/slab_transmission_singular_values_v2.tex`: its LaTeX source.
-- `lean/`: placeholder folder (will hold the Lean proof of this paper when available).
+- `lean/`: partial Lean 4.37.1 formalization accompanying version 2 (ten compared statements proved: Lemma 2.1, full-slab operator uniqueness, Theorem 1.1, Theorem 1.2, Theorem 6.1 / Theorem 1.3(1), Lemma 7.2, Theorem 7.1, and Theorem 1.3(2); Theorem 1.3 parts (3)–(4) and Theorem 8.1 are omitted from the compared statements). See [`lean/README.md`](lean/README.md), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv).
 - `SHA256SUMS`: checksums of the files.
 
 Earlier versions remain available at their tags.
 
+## Lean 4 Verification
+
+Lean 4 source: https://github.com/david44hello/paper_slab_transmission_singular_values/tree/main/lean (checked with `lake comparator` and `nanoda 0.4.32`).
+
+- **Scope (partial formalization, version 2):** Ten compared statements are proved in Lean 4.37.1 using only Lean's three standard axioms: Lemma 2.1, full-slab operator uniqueness, Theorem 1.1, Theorem 1.2, Theorem 6.1 (Theorem 1.3, part 1), Lemma 7.2, Theorem 7.1, and Theorem 1.3, part (2). Theorem 1.3, parts (3)–(4) and Theorem 8.1 are omitted from the compared statements; four building-block modules toward Theorem 1.3, parts (3)–(4) are included in the library. See [`lean/README.md`](lean/README.md), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv).
+
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+- The Lean formalization (`lean/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
@@ -30,6 +37,7 @@ Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic times
 
 - **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_slab_transmission_singular_values/blob/main/timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_slab_transmission_singular_values/blob/main/timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-27 11:00:49 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981830** (`2026-12-27 12:07:45 UTC`)
 - **`v2`** — [`timestamps/v2/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_slab_transmission_singular_values/blob/main/timestamps/v2/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v2/SHA256SUMS.txt`](https://github.com/david44hello/paper_slab_transmission_singular_values/blob/main/timestamps/v2/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-27 12:55:37 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981838** (`2026-12-27 13:13:31 UTC`)
+- **`lean_v2`** — [`timestamps/lean_v2/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_slab_transmission_singular_values/blob/main/timestamps/lean_v2/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/lean_v2/SHA256SUMS.txt`](https://github.com/david44hello/paper_slab_transmission_singular_values/blob/main/timestamps/lean_v2/SHA256SUMS.txt) (43 files: Lean formalization for v2) | RFC 3161 (DigiCert): `2026-12-29 09:37:56 UTC` (verified) | Bitcoin (OpenTimestamps): submitted `2026-12-29 09:37 UTC` (pending blockchain confirmation)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 

@@ -1,0 +1,22 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "SlabTransmission.lemma_2_1",
+    "SlabTransmission.existsUnique_isFullSlabConv",
+    "SlabTransmission.theorem_1_sum",
+    "SlabTransmission.theorem_1_ends",
+    "SlabTransmission.theorem_1_sharp_and_smallPower",
+    "SlabTransmission.theorem_2_product",
+    "SlabTransmission.theorem_6_1_ordered",
+    "SlabTransmission.lemma_7_2_badmatrix",
+    "SlabTransmission.theorem_7_1_wall",
+    "SlabTransmission.theorem_3_part2"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
